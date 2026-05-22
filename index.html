@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Phân tích Hoạt động Vận hành - NTB</title>
+    <meta name="description" content="Dashboard phân tích chất lượng vận hành, sản lượng hàng mới, hàng tồn và hiệu suất của AM.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Sidebar Filters Area -->
+    <aside class="sidebar" aria-label="Bộ lọc dữ liệu">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H7v-7h3v7zm4 0h-3V7h3v10zm4 0h-3v-4h3v4z"/>
+                </svg>
+            </div>
+            <div class="brand-name">Vận Hành NTB</div>
+        </div>
+
+        <section class="filter-section">
+            <h2 class="filter-title">Bộ lọc dữ liệu</h2>
+            
+            <!-- Time Filter -->
+            <div class="filter-group">
+                <label for="filter-time" class="filter-label">Thời gian (Tháng/Năm)</label>
+                <select id="filter-time" class="filter-select">
+                    <option value="">Tất cả thời gian</option>
+                </select>
+            </div>
+
+            <!-- Management Level Filter -->
+            <div class="filter-group">
+                <label for="filter-manager" class="filter-label">Cấp Quản Lý</label>
+                <select id="filter-manager" class="filter-select">
+                    <option value="">Tất cả các Cấp</option>
+                </select>
+            </div>
+
+            <!-- Account Manager (AM) Filter -->
+            <div class="filter-group">
+                <label for="filter-am" class="filter-label">Account Manager (AM)</label>
+                <select id="filter-am" class="filter-select">
+                    <option value="">Tất cả AM</option>
+                </select>
+            </div>
+
+            <!-- Warehouse Detail Filter -->
+            <div class="filter-group">
+                <label for="filter-detail" class="filter-label">Chi Tiết Kho</label>
+                <select id="filter-detail" class="filter-select">
+                    <option value="">Tất cả các Kho</option>
+                </select>
+            </div>
+
+            <button id="btn-reset-filters" class="btn-reset" aria-label="Đặt lại bộ lọc">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                Đặt lại bộ lọc
+            </button>
+        </section>
+    </aside>
+
+    <!-- Main Dashboard Container -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header-area">
+            <div>
+                <h1 class="header-title" id="dashboard-title">Báo Cáo Phân Tích Hoạt Động Vận Hành</h1>
+                <p class="header-subtitle">Dữ liệu phân tích chi tiết sản lượng và hiệu suất hoạt động</p>
+            </div>
+            
+            <div class="tabs-container" role="tablist">
+                <button id="tab-dashboard" class="tab-btn active" role="tab" aria-selected="true" aria-controls="view-dashboard-panel">Dashboard</button>
+                <button id="tab-report" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-report-panel">Nội dung Báo Cáo</button>
+            </div>
+        </header>
+
+        <!-- Tab 1: Dashboard Panel -->
+        <div id="view-dashboard-panel" role="tabpanel" aria-labelledby="tab-dashboard">
+            <!-- KPI Section -->
+            <section class="kpi-grid" aria-label="Chỉ số hiệu suất chính">
+                <!-- KPI 1: Total Volume -->
+                <article class="kpi-card indigo">
+                    <div class="kpi-header">
+                        <span>Tổng sản lượng</span>
+                        <div class="kpi-icon">📦</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-total-volume">0</div>
+                    <div class="kpi-desc">Tổng số đơn hàng được phân bổ xử lý</div>
+                </article>
+
+                <!-- KPI 2: Assignment Rate -->
+                <article class="kpi-card emerald">
+                    <div class="kpi-header">
+                        <span>Tỷ lệ Gán</span>
+                        <div class="kpi-icon">🎯</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-assignment-rate">0.0%</div>
+                    <div class="kpi-desc">Tỷ lệ đơn hàng gán shipper thành công</div>
+                </article>
+
+                <!-- KPI 3: GTC Rate -->
+                <article class="kpi-card coral">
+                    <div class="kpi-header">
+                        <span>Tỷ lệ GTC</span>
+                        <div class="kpi-icon">🛵</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-gtc-rate">0.0%</div>
+                    <div class="kpi-desc">Tỷ lệ GTC</div>
+                </article>
+
+                <!-- KPI 4: Successful GTC Volume -->
+                <article class="kpi-card violet">
+                    <div class="kpi-header">
+                        <span>Sản lượng GTC</span>
+                        <div class="kpi-icon">✅</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-gtc-volume">0</div>
+                    <div class="kpi-desc">Số đơn hàng đã giao thành công</div>
+                </article>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid" style="margin-top: 24px;" aria-label="Biểu đồ phân tích">
+                <!-- Chart 1: Historical Trend (Full Width) -->
+                <div class="chart-card col-12">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Xu hướng sản lượng và Chất lượng theo thời gian</h3>
+                        <span class="badge success">Thời gian thực</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-historical-trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: AM Leaderboard (Half Width) -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Hiệu suất vận hành theo Account Manager (AM)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-am-performance"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 3: Management Level Volume (Half Width) -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Cơ cấu sản lượng theo Cấp Quản Lý</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-manager-distribution"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 4: AM GTC Trend (Half Width) -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Xu hướng tỷ lệ GTC theo Account Manager (AM)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-am-gtc-trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 5: Warehouse GTC (Half Width) -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Bếp xếp hạng tỷ lệ GTC của Bưu Cục</h3>
+                        <button id="btn-warehouse-gtc-toggle" class="badge success" style="cursor:pointer; border:none; outline:none; padding: 6px 12px; font-family: inherit;">Xem Thấp Nhất</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-warehouse-gtc"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="table-card" style="margin-top: 24px;" aria-label="Bảng dữ liệu chi tiết">
+                <div class="table-controls">
+                    <h3 class="chart-title">Bảng dữ liệu chi tiết các kho</h3>
+                    <div class="search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="table-search" class="search-input" placeholder="Tìm kiếm kho, AM, cấp quản lý...">
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table id="raw-data-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="cap_quan_ly">Cấp Quản Lý <span>⇅</span></th>
+                                <th data-sort="chi_tiet">Chi Tiết Kho <span>⇅</span></th>
+                                <th data-sort="loai_hang">Phân Loại <span>⇅</span></th>
+                                <th data-sort="time">Tháng <span>⇅</span></th>
+                                <th data-sort="volume">Sản Lượng <span>⇅</span></th>
+                                <th data-sort="pct_gan">Tỷ lệ Gán <span>⇅</span></th>
+                                <th data-sort="pct_gtc">Tỷ lệ GTC <span>⇅</span></th>
+                                <th data-sort="am">AM phụ trách <span>⇅</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Area -->
+                <div class="pagination">
+                    <div class="page-info" id="table-page-info">Hiển thị 0 đến 0 của 0 bản ghi</div>
+                    <div class="page-controls">
+                        <button id="btn-prev-page" class="page-btn" disabled>Trước</button>
+                        <button id="btn-next-page" class="page-btn" disabled>Sau</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tab 2: Executive Analysis Panel -->
+        <div id="view-report-panel" class="report-view" style="display: none;" role="tabpanel" aria-labelledby="tab-report">
+            <section class="report-section">
+                <h2>📊 BÁO CÁO VẬN HÀNH NTB</h2>
+                <p><strong>Nội Dung Chi Tiết</strong></p>
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+                <div class="report-grid">
+                    <!-- Section 1: Overview stats -->
+                    <div class="report-subcard">
+                        <h3>📈 1. Tổng Quan Khu Vực NTB & Sản Lượng</h3>
+                        <ul>
+                            <li><strong>Quy mô sản lượng lớn</strong>: Toàn vùng NTB xử lý sản lượng rất lớn, trong đó Hàng Mới luôn chiếm tỷ trọng lớn (>65%).</li>
+                            <li><strong>Chất lượng vận hành theo luồng</strong>: Tỷ lệ Gán tổng của Hàng Mới đạt mức tốt từ <strong>78% - 91%</strong>, trong khi Hàng Tồn có tỷ lệ gán kém hơn, dao động mạnh từ <strong>48% - 88%</strong> tùy địa bàn.</li>
+                            <li><strong>Đánh giá chung</strong>: Cần tập trung cải thiện tỷ lệ giao hàng thành công (GTC) cho cả luồng mới và tồn để tối ưu doanh thu.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Section 2: Core problems -->
+                    <div class="report-subcard">
+                        <h3>⚠️ 2. Vấn Đề Hiệu Suất AM & Bưu Cục</h3>
+                        <ul>
+                            <li><strong>Chênh lệch lớn về tỷ lệ GTC của AM</strong>: AM Cao Thị Thanh Thủy có tỷ lệ GTC trung bình dẫn đầu (>67%), trong khi AM Trần Văn Phước có tỷ lệ GTC thấp nhất (chỉ khoảng 43%). Đây là điểm cần cải thiện ngay lập tức.</li>
+                            <li><strong>Điểm nghẽn bưu cục chất lượng thấp</strong>: Một số bưu cục tại khu vực Gia Nghĩa và Đức Trọng có tỷ lệ GTC rất thấp (dưới 30%), kéo tụt chỉ số toàn khu vực, trong khi các bưu cục tại Phú Quý đạt hiệu suất rất tốt (>80%).</li>
+                            <li><strong>Nghẽn chất lượng Hàng Tồn</strong>: Tỷ lệ GTC của Hàng Tồn ở nhiều bưu cục thấp hơn đáng kể so với Hàng Mới, ảnh hưởng tới thời gian toàn trình đơn hàng.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Section 3: Đề Xuất & Giải Pháp Chiến Lược -->
+                    <div class="report-subcard">
+                        <h3>💡 3. Đề Xuất Hành Động</h3>
+                        <ul>
+                            <li><strong>Cải tiến quy trình AM yếu kém</strong>: Đề xuất AM Trần Văn Phước học hỏi phương pháp quản lý và tối ưu shipper của AM Cao Thị Thanh Thủy để nâng tỷ lệ GTC lên mức tối thiểu 55%.</li>
+                            <li><strong>Tập trung xử lý bưu cục thắt nút</strong>: Cử đội hỗ trợ trực tiếp xuống các bưu cục Gia Nghĩa và Đức Trọng để tháo gỡ khó khăn về nhân sự shipper và kiểm kê hàng tồn kho.</li>
+                            <li><strong>Theo dõi sát sao biểu đồ trend</strong>: Sử dụng biểu đồ xu hướng GTC của AM để đánh giá hiệu quả cải tiến hàng tháng.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast-message" class="toast" role="alert" aria-live="assertive">
+        <span>✔️</span> <span id="toast-text">Dữ liệu đã được cập nhật!</span>
+    </div>
+
+    <!-- Script File -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
